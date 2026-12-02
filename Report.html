@@ -1,95 +1,565 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="report.css">
-    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
-    <script src="https://unpkg.com/cloudinary-core@2.11.4/cloudinary-core-shrinkwrap.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Hazard — Track The Crack</title>
+  <link rel="icon" type="image/png" href="icons/logo-one.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/report.css">
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
+  <script src="https://unpkg.com/cloudinary-core@2.11.4/cloudinary-core-shrinkwrap.min.js"></script>
 </head>
 <body>
-    <aside class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <img src="/icons/logo-one.png">
-            <button id="toggle-btn">
-               <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></svg> 
-            </button>
-        </div>
-        <ul>
-            <li class="active">
-                <a href="index.html">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Zm320-350Z"/></svg>
-                <span>Home</span>   
-                </a>
-            </li>
-            <li>
-                <a href="Report.html">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M200-120v-680h360l16 80h224v400H520l-16-80H280v280h-80Zm300-440Zm86 160h134v-240H510l-16-80H280v240h290l16 80Z"/></svg>
-                <span>Report</span>
-                </a>
-            </li>
-             <li>
-                <a href="maps.html">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 294q122-112 181-203.5T720-552q0-109-69.5-178.5T480-800q-101 0-170.5 69.5T240-552q0 71 59 162.5T480-186Zm0 106Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Zm0-480Z"/></svg>
-                <span>Maps</span>
-                </a>
-            </li>
-             <li>
-                <a href="aboutus.html">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
-                <span>About</span>
-                </a>
-            </li>
-        </ul>
-        <div class="sidebar-footer">
-            <a href="signup.html">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>
-                <span>Sign In</span>
-            </a>
-        </div>
-    </aside>
+  <!-- Sticky Responsive Top Navbar -->
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="index.html" class="nav-brand">
+        <span class="nav-brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+            <path d="M12 7v4l2 2"/>
+          </svg>
+        </span>
+        <span>Track The Crack</span>
+      </a>
 
-    <main>
-        <div class="container">
-            <h1>Report a Hazard</h1>
-            <!--Report form-->
-            <div class="report-wrapper">
-                <form class="report-form" action="#" method="post">
-                    <label for="location">Location :</label><br>
-                    <input type="search" id="location" name="location" required>
-                    <br><br>
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="maps.html" class="nav-link">Live Hazard Map</a></li>
+        <li><a href="Report.html" class="nav-link is-active" aria-current="page">Report Hazard</a></li>
+        <li><a href="aboutus.html" class="nav-link">About Us</a></li>
+      </ul>
 
-                    <label for="hazard">Hazard Type :</label><br>
-                    <select name="hazard" id="hazard">
-                        <option>Select...</option>
-                        <option value="potholes">Potholes</option>
-                        <option value="manholes">Broken/ Missing manholes covers</option>
-                        <option value="damaged roads">Damaged Road Surface</option>
-                        <option value="construction">Unfinished Construction Work</option>
-                        <option value="speed bumps">High Speed Bumps</option>
-                        <option value="dugup roads">Open Trenches/Dug-up Road</option>
-                        <option value="other">Other...</option>
-                    </select>
-                    <br><br>
+      <div class="nav-actions">
+        <a href="signup.html" class="btn btn-dark">Login / Sign Up</a>
+      </div>
 
-                    <label for="description">Description :</label><br>
-                    <textarea name="description" id="description" rows="5" cols="30"></textarea>
-                    <br><br>
+      <button
+        id="toggle-btn"
+        class="nav-toggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="sidebar"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
 
-                    <div class="upload-wrapper">
-                    <label for="photo">Upload Photo:</label><br>
-                    <input type="file" id="photo" name="photo" accept="image/*">
-                    <div class="file-name" id="file-name"></div>
-                    </div>
-                    <br><br>
-                    <button type="submit">Submit</button>
-                </form>
+  <!-- Mobile Slide-Over Drawer (Protected #sidebar ID) -->
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+  <aside id="sidebar" class="mobile-drawer collapsed" aria-label="Mobile navigation" aria-hidden="true" inert>
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="nav-brand">
+        <span class="nav-brand-icon nav-brand-icon--amber" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+            <path d="M12 7v4l2 2"/>
+          </svg>
+        </span>
+        <span>Track The Crack</span>
+      </a>
+      <button id="drawer-close-btn" class="btn btn-ghost btn-icon" type="button" aria-label="Close navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <ul class="mobile-drawer-links">
+      <li><a href="index.html" class="mobile-drawer-link">Home</a></li>
+      <li><a href="maps.html" class="mobile-drawer-link">Live Hazard Map</a></li>
+      <li><a href="Report.html" class="mobile-drawer-link is-active" aria-current="page">Report Hazard</a></li>
+      <li><a href="aboutus.html" class="mobile-drawer-link">About Us</a></li>
+    </ul>
+
+    <div class="mobile-drawer-footer">
+      <a href="Report.html" class="btn btn-primary btn-block">Report a Road Hazard</a>
+      <a href="signup.html" class="btn btn-dark btn-block">Login / Sign Up</a>
+    </div>
+  </aside>
+
+  <main class="report-page">
+    <div class="container">
+      <!-- Top Context Bar -->
+      <div class="report-topbar">
+        <a href="maps.html" class="btn btn-secondary report-back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          Back to Map
+        </a>
+        <span class="report-district-tag">Gwalior Civic Core</span>
+      </div>
+
+      <!-- Page Heading -->
+      <header class="report-page-header">
+        <h1 class="report-page-title">Report a Hazard</h1>
+        <p class="report-page-subtitle">
+          Pin the exact street location and attach a photo so nearby commuters and city crews can verify it.
+        </p>
+      </header>
+
+      <!-- Protected .report-form Shell -->
+      <form class="report-form report-form-shell" action="#" method="post">
+        <div class="report-split-grid">
+          <!-- Left Column: Photo, Category, Severity, Description -->
+          <div class="report-col-form">
+            <!-- Hazard Photo -->
+            <div class="form-group">
+              <div class="form-label-row">
+                <span class="form-label">Hazard Photo</span>
+                <span class="form-hint">JPG or PNG, up to 10 MB</span>
+              </div>
+
+              <div class="upload-wrapper" id="upload-dropzone">
+                <div class="upload-preview-box">
+                  <img id="photo-preview-img" class="upload-preview-img" alt="Selected hazard preview" hidden>
+                  <div id="photo-preview-empty" class="upload-preview-empty">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                      <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                    <span>No preview</span>
+                  </div>
+                </div>
+
+                <div class="upload-meta">
+                  <div class="file-name" id="file-name">No photo selected</div>
+                  <p class="upload-helper">Drag &amp; drop a hazard photo here, or tap below to choose a file.</p>
+                  <div class="upload-actions">
+                    <input type="file" id="photo" name="photo" accept="image/*" class="sr-only">
+                    <label for="photo" id="upload-trigger-label" class="upload-label">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                      </svg>
+                      <span id="upload-trigger-text">Choose Photo</span>
+                    </label>
+                    <button type="button" id="remove-photo-btn" class="btn btn-danger-ghost" hidden>Remove</button>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <!-- Hazard Category (Pills synced to protected #hazard select) -->
+            <div class="form-group">
+              <label for="hazard" class="form-label">Hazard Category</label>
+              <div class="chip-group category-chips" id="category-chip-group" role="group" aria-label="Select hazard category">
+                <button type="button" class="chip is-active" data-value="potholes">Potholes</button>
+                <button type="button" class="chip" data-value="damaged roads">Damaged Road</button>
+                <button type="button" class="chip" data-value="manholes">Open Manhole</button>
+                <button type="button" class="chip" data-value="construction">Construction</button>
+                <button type="button" class="chip" data-value="speed bumps">Speed Bumps</button>
+                <button type="button" class="chip" data-value="dugup roads">Dug-up Road</button>
+                <button type="button" class="chip" data-value="other">Other</button>
+              </div>
+              <select name="hazard" id="hazard" class="sr-only" aria-label="Hazard category select">
+                <option value="potholes" selected>Potholes</option>
+                <option value="manholes">Broken/ Missing manholes covers</option>
+                <option value="damaged roads">Damaged Road Surface</option>
+                <option value="construction">Unfinished Construction Work</option>
+                <option value="speed bumps">High Speed Bumps</option>
+                <option value="dugup roads">Open Trenches/Dug-up Road</option>
+                <option value="other">Other...</option>
+              </select>
+            </div>
+
+            <!-- Severity Level -->
+            <div class="form-group">
+              <span class="form-label" id="severity-label">Severity Level</span>
+              <div class="segmented-control" id="severity-control" role="group" aria-labelledby="severity-label">
+                <button type="button" class="segmented-option" data-severity="low">Low</button>
+                <button type="button" class="segmented-option" data-severity="moderate">Moderate</button>
+                <button type="button" class="segmented-option is-active" data-severity="high">High Severity</button>
+              </div>
+              <input type="hidden" id="severity" name="severity" value="high">
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+              <div class="form-label-row">
+                <label for="description" class="form-label">Description</label>
+                <span id="desc-counter" class="desc-counter">0 / 280</span>
+              </div>
+              <textarea
+                name="description"
+                id="description"
+                class="form-textarea"
+                rows="4"
+                maxlength="280"
+                placeholder="Describe lane position, approximate width/depth, or immediate risk to cyclists and drivers..."
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Right Column: Pin Location Map, Detected Address, Submit -->
+          <div class="report-col-location">
+            <div class="pin-header">
+              <span class="form-label">Pin Location</span>
+              <button type="button" id="use-location-btn" class="btn btn-secondary btn-pill locate-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+                  <circle cx="12" cy="12" r="7"/>
+                </svg>
+                Use My Current Location
+              </button>
+            </div>
+
+            <div class="location-map-wrap">
+              <div id="location-map" aria-label="Interactive pin location map"></div>
+              <div id="coord-display" class="coord-pill">26.2183&deg; N, 78.1828&deg; E</div>
+              <input type="hidden" id="latitude" name="latitude" value="26.2183">
+              <input type="hidden" id="longitude" name="longitude" value="78.1828">
+            </div>
+
+            <div class="form-group">
+              <div class="form-label-row">
+                <label for="location" class="form-label">Detected Address</label>
+                <span id="location-status" class="auto-detected-tag">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+                  </svg>
+                  Map pin ready
+                </span>
+              </div>
+              <div class="input-wrapper">
+                <svg class="input-leading-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                <input
+                  type="search"
+                  id="location"
+                  name="location"
+                  class="form-input has-leading-icon"
+                  placeholder="Enter street name, landmark, or intersection..."
+                  required
+                >
+              </div>
+              <p class="form-hint">Click the map to adjust the pin or edit the cross-street address above.</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block report-submit-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+              Submit Hazard Report
+            </button>
+          </div>
         </div>
-    </main>
-    <script src="report.js"></script>
+      </form>
+    </div>
+  </main>
+
+  <!-- Dark Slate Navy Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="footer-brand">
+        <span class="nav-brand-icon nav-brand-icon--amber" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+            <path d="M12 7v4l2 2"/>
+          </svg>
+        </span>
+        <span>Track The Crack</span>
+      </a>
+
+      <ul class="footer-links">
+        <li><a href="index.html" class="footer-link">Home</a></li>
+        <li><a href="maps.html" class="footer-link">Live Hazard Map</a></li>
+        <li><a href="Report.html" class="footer-link">Report Hazard</a></li>
+        <li><a href="aboutus.html" class="footer-link">About Us</a></li>
+      </ul>
+
+      <p class="footer-meta">Civic Infrastructure Network &middot; 2026</p>
+    </div>
+  </footer>
+
+  <!-- Leaflet & Protected report.js -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="report.js"></script>
+
+  <!-- Non-invasive UI Enhancements (Drawer Sync, Upload Preview, Category/Severity, Pin Map) -->
+  <script>
+    (function () {
+      // 1. Mobile Navigation Drawer Sync (report.js handles #toggle-btn -> .collapsed toggle)
+      const sidebarEl = document.getElementById('sidebar');
+      const toggleBtnEl = document.getElementById('toggle-btn');
+      const closeBtnEl = document.getElementById('drawer-close-btn');
+      const backdropEl = document.getElementById('nav-backdrop');
+
+      function syncDrawerState() {
+        if (!sidebarEl) return;
+        const isOpen = !sidebarEl.classList.contains('collapsed');
+        if (!isOpen && sidebarEl.contains(document.activeElement)) {
+          if (toggleBtnEl && toggleBtnEl.offsetParent !== null) {
+            toggleBtnEl.focus();
+          } else if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
+        }
+        sidebarEl.inert = !isOpen;
+        sidebarEl.setAttribute('aria-hidden', String(!isOpen));
+        if (toggleBtnEl) toggleBtnEl.setAttribute('aria-expanded', String(isOpen));
+        if (backdropEl) {
+          backdropEl.classList.toggle('is-open', isOpen);
+          backdropEl.setAttribute('aria-hidden', String(!isOpen));
+        }
+        document.body.classList.toggle('nav-open', isOpen);
+      }
+
+      function closeDrawer() {
+        if (sidebarEl) sidebarEl.classList.add('collapsed');
+      }
+
+      if (sidebarEl) {
+        new MutationObserver(syncDrawerState).observe(sidebarEl, {
+          attributes: true,
+          attributeFilter: ['class']
+        });
+        syncDrawerState();
+      }
+      if (closeBtnEl) closeBtnEl.addEventListener('click', closeDrawer);
+      if (backdropEl) backdropEl.addEventListener('click', closeDrawer);
+      document.querySelectorAll('.mobile-drawer a').forEach(function (link) {
+        link.addEventListener('click', closeDrawer);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDrawer();
+      });
+
+      const tabletMq = window.matchMedia('(min-width: 768px)');
+      if (tabletMq.addEventListener) {
+        tabletMq.addEventListener('change', function (e) {
+          if (e.matches) closeDrawer();
+        });
+      }
+
+      // 2. Photo Upload Preview, Filename Display & Drag-and-Drop
+      const photoInput = document.getElementById('photo');
+      const dropzone = document.getElementById('upload-dropzone');
+      const fileNameEl = document.getElementById('file-name');
+      const previewImg = document.getElementById('photo-preview-img');
+      const previewEmpty = document.getElementById('photo-preview-empty');
+      const triggerText = document.getElementById('upload-trigger-text');
+      const removeBtn = document.getElementById('remove-photo-btn');
+      let currentObjectUrl = null;
+
+      function updatePhotoUI(file) {
+        if (currentObjectUrl) {
+          URL.revokeObjectURL(currentObjectUrl);
+          currentObjectUrl = null;
+        }
+        if (file) {
+          fileNameEl.textContent = file.name;
+          currentObjectUrl = URL.createObjectURL(file);
+          previewImg.src = currentObjectUrl;
+          previewImg.hidden = false;
+          previewEmpty.hidden = true;
+          triggerText.textContent = 'Replace Photo';
+          removeBtn.hidden = false;
+        } else {
+          fileNameEl.textContent = 'No photo selected';
+          previewImg.hidden = true;
+          previewImg.removeAttribute('src');
+          previewEmpty.hidden = false;
+          triggerText.textContent = 'Choose Photo';
+          removeBtn.hidden = true;
+        }
+      }
+
+      if (photoInput) {
+        photoInput.addEventListener('change', function () {
+          updatePhotoUI(photoInput.files && photoInput.files[0]);
+        });
+      }
+      if (removeBtn && photoInput) {
+        removeBtn.addEventListener('click', function () {
+          photoInput.value = '';
+          updatePhotoUI(null);
+        });
+      }
+      if (dropzone && photoInput) {
+        ['dragenter', 'dragover'].forEach(function (evtName) {
+          dropzone.addEventListener(evtName, function (e) {
+            e.preventDefault();
+            dropzone.classList.add('is-dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach(function (evtName) {
+          dropzone.addEventListener(evtName, function (e) {
+            e.preventDefault();
+            dropzone.classList.remove('is-dragover');
+          });
+        });
+        dropzone.addEventListener('drop', function (e) {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files[0] && files[0].type.startsWith('image/')) {
+            const dt = new DataTransfer();
+            dt.items.add(files[0]);
+            photoInput.files = dt.files;
+            updatePhotoUI(files[0]);
+          }
+        });
+      }
+
+      // 3. Category Pills <-> Protected #hazard Select
+      const categoryBtns = document.querySelectorAll('#category-chip-group .chip');
+      const hazardSelect = document.getElementById('hazard');
+
+      function setCategory(value) {
+        if (hazardSelect) hazardSelect.value = value;
+        categoryBtns.forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-value') === value);
+        });
+      }
+
+      categoryBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setCategory(btn.getAttribute('data-value'));
+        });
+      });
+
+      // 4. Severity Segmented Control
+      const severityBtns = document.querySelectorAll('#severity-control .segmented-option');
+      const severityInput = document.getElementById('severity');
+
+      function setSeverity(level) {
+        if (severityInput) severityInput.value = level;
+        severityBtns.forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-severity') === level);
+        });
+      }
+
+      severityBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setSeverity(btn.getAttribute('data-severity'));
+        });
+      });
+
+      // 5. Description Character Counter
+      const descInput = document.getElementById('description');
+      const descCounter = document.getElementById('desc-counter');
+
+      function updateDescCounter() {
+        if (!descInput || !descCounter) return;
+        descCounter.textContent = descInput.value.length + ' / 280';
+      }
+      if (descInput) {
+        descInput.addEventListener('input', updateDescCounter);
+      }
+
+      // Reset UI state when report.js calls reportForm.reset()
+      const formEl = document.querySelector('.report-form');
+      if (formEl) {
+        formEl.addEventListener('reset', function () {
+          setTimeout(function () {
+            updatePhotoUI(null);
+            setCategory('potholes');
+            setSeverity('high');
+            updateDescCounter();
+          }, 0);
+        });
+      }
+
+      // 6. Interactive Leaflet Location Picker
+      const mapEl = document.getElementById('location-map');
+      const coordDisplay = document.getElementById('coord-display');
+      const latInput = document.getElementById('latitude');
+      const lngInput = document.getElementById('longitude');
+      const locationInput = document.getElementById('location');
+      const locationStatus = document.getElementById('location-status');
+      const useLocationBtn = document.getElementById('use-location-btn');
+
+      if (mapEl && typeof L !== 'undefined') {
+        const defaultCoords = [26.2183, 78.1828];
+        const pickerMap = L.map('location-map', { zoomControl: true }).setView(defaultCoords, 14);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(pickerMap);
+
+        const pinMarker = L.marker(defaultCoords, { draggable: true }).addTo(pickerMap);
+
+        function updateCoords(lat, lng, statusText) {
+          const latDir = lat >= 0 ? 'N' : 'S';
+          const lngDir = lng >= 0 ? 'E' : 'W';
+          const formatted = Math.abs(lat).toFixed(4) + '° ' + latDir + ', ' + Math.abs(lng).toFixed(4) + '° ' + lngDir;
+          if (coordDisplay) coordDisplay.textContent = formatted;
+          if (latInput) latInput.value = lat.toFixed(6);
+          if (lngInput) lngInput.value = lng.toFixed(6);
+          if (locationStatus && statusText) {
+            locationStatus.textContent = statusText;
+          }
+          if (locationInput && (!locationInput.value.trim() || locationInput.dataset.autopopulated === 'true')) {
+            locationInput.value = 'Pinned location (' + formatted + ')';
+            locationInput.dataset.autopopulated = 'true';
+          }
+        }
+
+        if (locationInput) {
+          locationInput.addEventListener('input', function () {
+            locationInput.dataset.autopopulated = 'false';
+          });
+        }
+
+        pickerMap.on('click', function (e) {
+          pinMarker.setLatLng(e.latlng);
+          updateCoords(e.latlng.lat, e.latlng.lng, 'Pin adjusted');
+        });
+
+        pinMarker.on('dragend', function () {
+          const pos = pinMarker.getLatLng();
+          updateCoords(pos.lat, pos.lng, 'Pin adjusted');
+        });
+
+        if (useLocationBtn) {
+          useLocationBtn.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+              if (locationStatus) locationStatus.textContent = 'Geolocation unavailable';
+              return;
+            }
+            if (locationStatus) locationStatus.textContent = 'Locating GPS...';
+            navigator.geolocation.getCurrentPosition(
+              function (pos) {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                pinMarker.setLatLng([lat, lng]);
+                pickerMap.setView([lat, lng], 16);
+                updateCoords(lat, lng, 'Auto-detected');
+              },
+              function () {
+                if (locationStatus) locationStatus.textContent = 'Click map to set pin';
+              },
+              { enableHighAccuracy: true, timeout: 6000 }
+            );
+          });
+        }
+
+        requestAnimationFrame(function () { pickerMap.invalidateSize(); });
+        setTimeout(function () { pickerMap.invalidateSize(); }, 250);
+        window.addEventListener('resize', function () {
+          setTimeout(function () { pickerMap.invalidateSize(); }, 120);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
