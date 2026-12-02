@@ -1,0 +1,393 @@
+/* ==========================================================================
+   Track The Crack — About Us Page Styles (css/aboutus.css)
+   Mobile-first (375px -> 768px -> 1280px+)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DARK SLATE NAVY HERO BAND
+   -------------------------------------------------------------------------- */
+.about-hero {
+  color: #FFFFFF;
+  padding-block: var(--space-10) var(--space-12);
+  border-bottom: 1px solid var(--color-border-dark);
+}
+
+.about-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.about-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.about-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.30);
+  color: var(--color-amber-500);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.about-hero-title {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: #FFFFFF;
+}
+
+.about-hero-desc {
+  max-width: 60ch;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-slate-400);
+}
+
+.about-hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+.about-hazard-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--color-border-dark);
+  color: #E2E8F0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.category-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.dot-pothole { background: #D97706; }
+.dot-flooded { background: #2563EB; }
+.dot-manhole { background: #DC2626; }
+
+.about-impact-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.about-impact-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-slate-400);
+}
+
+.about-impact-icon {
+  color: var(--color-amber-500);
+}
+
+.about-impact-number {
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  font-weight: var(--weight-extrabold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  font-variant-numeric: tabular-nums;
+  color: #FFFFFF;
+}
+
+.about-impact-desc {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-slate-400);
+}
+
+.about-impact-footer {
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-slate-400);
+}
+
+.about-impact-sla {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-semibold);
+  color: #5EEAD4;
+}
+
+/* --------------------------------------------------------------------------
+   2. TEAM TECH TITANS GRID & CORE TECH STACK BAR
+   -------------------------------------------------------------------------- */
+.team-section {
+  padding-block: var(--space-10) var(--space-8);
+}
+
+.team-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.team-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.about-section-title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-navy-900);
+}
+
+.about-section-subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-slate-600);
+  line-height: var(--leading-relaxed);
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.team-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.team-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.team-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--weight-extrabold);
+  font-size: var(--text-sm);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.team-avatar--navy { background: var(--color-navy-900); }
+.team-avatar--teal { background: #0F766E; }
+.team-avatar--amber { background: var(--color-amber-500); color: var(--color-on-amber); }
+.team-avatar--slate { background: var(--color-navy-800); }
+
+.team-member-name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-navy-900);
+}
+
+.team-role-badge {
+  margin-top: 4px;
+}
+
+.team-member-bio {
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-slate-600);
+}
+
+.tech-stack-card {
+  margin-top: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.tech-stack-eyebrow {
+  font-size: var(--text-xs);
+  color: var(--color-slate-500);
+}
+
+.tech-stack-title {
+  margin-top: 2px;
+  font-size: var(--text-base);
+  font-weight: var(--weight-extrabold);
+  color: var(--color-navy-900);
+}
+
+.tech-stack-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tech-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-navy-900);
+}
+
+/* --------------------------------------------------------------------------
+   3. FREQUENTLY ASKED QUESTIONS & CONTACT STRIP
+   -------------------------------------------------------------------------- */
+.faq-section {
+  padding-block: var(--space-4) var(--space-12);
+}
+
+.faq-list {
+  margin-top: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 860px;
+}
+
+.faq-item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.faq-trigger {
+  width: 100%;
+  min-height: 54px;
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  text-align: left;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-navy-900);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.faq-trigger:hover {
+  background: var(--color-bg-canvas);
+}
+
+.faq-chevron {
+  color: var(--color-slate-500);
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.faq-trigger[aria-expanded="true"] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+.faq-panel {
+  padding: 0 var(--space-5) var(--space-5);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-slate-600);
+}
+
+.contact-strip {
+  margin-top: var(--space-8);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.contact-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-8);
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-slate-600);
+}
+
+.contact-items strong {
+  color: var(--color-navy-900);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (768px Tablet & 1024px/1280px Desktop)
+   ========================================================================== */
+@media (min-width: 768px) and (max-width: 959px) {
+  .nav-actions .btn-ghost {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tech-stack-card {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .contact-strip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 1024px) {
+  .about-hero {
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .about-hero-grid {
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: var(--space-10);
+  }
+}
+
+@media (min-width: 1280px) {
+  .team-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

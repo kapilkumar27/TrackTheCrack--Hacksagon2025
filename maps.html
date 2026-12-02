@@ -2,21 +2,634 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Hazard Map</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Hazard Map — Track The Crack</title>
+  <link rel="icon" type="image/png" href="icons/logo-one.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
-  <style>
-    #map { height: 90vh; width: 100vw; }
-  </style>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/hazardmap.css">
 </head>
 <body>
-  <div id="map"></div>
-  <!-- Firebase -->
+  <!-- Sticky Responsive Top Navbar -->
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Primary navigation">
+      <a href="index.html" class="nav-brand">
+        <span class="nav-brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+            <path d="M12 7v4l2 2"/>
+          </svg>
+        </span>
+        <span>Track The Crack</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="maps.html" class="nav-link is-active" aria-current="page">Live Hazard Map</a></li>
+        <li><a href="Report.html" class="nav-link">Report Hazard</a></li>
+        <li><a href="aboutus.html" class="nav-link">About Us</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="signup.html" class="btn btn-dark">Login / Sign Up</a>
+      </div>
+
+      <button
+        id="toggle-btn"
+        class="nav-toggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="sidebar"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Mobile Slide-Over Drawer -->
+  <div id="nav-backdrop" class="nav-backdrop" aria-hidden="true"></div>
+  <aside id="sidebar" class="mobile-drawer collapsed" aria-label="Mobile navigation" aria-hidden="true" inert>
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="nav-brand">
+        <span class="nav-brand-icon nav-brand-icon--amber" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+            <path d="M12 7v4l2 2"/>
+          </svg>
+        </span>
+        <span>Track The Crack</span>
+      </a>
+      <button id="drawer-close-btn" class="btn btn-ghost btn-icon" type="button" aria-label="Close navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <ul class="mobile-drawer-links">
+      <li><a href="index.html" class="mobile-drawer-link">Home</a></li>
+      <li><a href="maps.html" class="mobile-drawer-link is-active" aria-current="page">Live Hazard Map</a></li>
+      <li><a href="Report.html" class="mobile-drawer-link">Report Hazard</a></li>
+      <li><a href="aboutus.html" class="mobile-drawer-link">About Us</a></li>
+    </ul>
+
+    <div class="mobile-drawer-footer">
+      <a href="Report.html" class="btn btn-primary btn-block">Report a Road Hazard</a>
+      <a href="signup.html" class="btn btn-dark btn-block">Login / Sign Up</a>
+    </div>
+  </aside>
+
+  <!-- Split-Screen Workspace: Left Hazard Feed + Right Full-Height Leaflet Map -->
+  <main class="map-workspace">
+    <!-- Left Sidebar Panel -->
+    <aside class="map-sidebar" aria-label="Nearby active hazards">
+      <div class="map-sidebar-header">
+        <div>
+          <h1 class="map-sidebar-title">Live Hazard Feed</h1>
+          <p class="map-sidebar-location">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+            Gwalior Civic Core
+          </p>
+        </div>
+        <a href="Report.html" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+            <line x1="12" y1="8" x2="12" y2="14"/>
+            <line x1="9" y1="11" x2="15" y2="11"/>
+          </svg>
+          Report Hazard
+        </a>
+      </div>
+
+      <!-- Proximity Alert Container -->
+      <div id="proximity-alert" class="alert-banner" role="status">
+        <div class="map-alert-body">
+          <svg class="map-alert-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <div>
+            <p class="map-alert-title" id="proximity-alert-title">Proximity Alert: Monitoring active reports</p>
+            <p class="map-alert-text" id="proximity-alert-desc">Select any nearby hazard below or allow GPS to spot risks near your route.</p>
+          </div>
+        </div>
+        <button id="dismiss-alert-btn" class="btn btn-ghost btn-icon" type="button" aria-label="Dismiss proximity alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div id="map-filter-group" class="map-filters" role="group" aria-label="Filter hazards by category">
+        <button type="button" class="chip chip-compact is-active" data-filter="all">All Hazards</button>
+        <button type="button" class="chip chip-compact" data-filter="pothole">
+          <span class="category-dot dot-pothole" aria-hidden="true"></span>
+          Potholes
+        </button>
+        <button type="button" class="chip chip-compact" data-filter="flooded">
+          <span class="category-dot dot-flooded" aria-hidden="true"></span>
+          Flooded Roads
+        </button>
+        <button type="button" class="chip chip-compact" data-filter="manhole">
+          <span class="category-dot dot-manhole" aria-hidden="true"></span>
+          Open Manholes
+        </button>
+      </div>
+
+      <div class="feed-header">
+        <h2 class="feed-heading">Most Reported Nearby</h2>
+        <span id="active-hazard-count" class="feed-count">Loading...</span>
+      </div>
+
+      <div id="hazard-feed-list" class="hazard-feed-list" aria-live="polite">
+        <div class="hazard-feed-empty">Syncing live hazard reports...</div>
+      </div>
+    </aside>
+
+    <!-- Right Full-Height Interactive Map Stage -->
+    <section class="map-stage" aria-label="Interactive hazard map">
+      <!-- Protected Leaflet Map Container -->
+      <div id="map"></div>
+
+      <!-- Floating Search Bar -->
+      <form id="map-search-form" class="map-search-overlay" role="search" aria-label="Search hazard reports">
+        <svg class="map-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="search"
+          id="map-search-input"
+          class="map-search-input"
+          placeholder="Search street, area, or hazard..."
+          aria-label="Search street, area, or hazard"
+        >
+        <button id="map-search-btn" class="map-search-submit" type="submit" aria-label="Search hazards">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </form>
+
+      <!-- Floating Category Legend (Desktop >=1120px) -->
+      <div class="map-legend" aria-label="Map hazard legend">
+        <span class="map-legend-item"><span class="category-dot dot-pothole" aria-hidden="true"></span>Potholes</span>
+        <span class="map-legend-item"><span class="category-dot dot-flooded" aria-hidden="true"></span>Flooded</span>
+        <span class="map-legend-item"><span class="category-dot dot-manhole" aria-hidden="true"></span>Manholes</span>
+      </div>
+
+      <!-- Floating Selected Hazard Preview Card -->
+      <article id="hazard-detail-card" class="map-detail-card is-hidden" aria-live="polite" aria-label="Selected hazard details">
+        <div class="map-detail-media">
+          <img id="detail-image" class="map-detail-img" alt="Reported hazard photo" hidden>
+          <div id="detail-placeholder" class="map-detail-placeholder">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+          <span id="detail-severity-badge" class="badge badge-severity-high map-detail-severity">High Severity</span>
+          <button id="detail-close-btn" class="map-detail-close" type="button" aria-label="Close hazard details">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="map-detail-body">
+          <div class="map-detail-meta-row">
+            <span id="detail-meta-id" class="map-detail-id">#TTC</span>
+            <span id="detail-status-badge" class="badge badge-pending">Pending</span>
+          </div>
+          <h3 id="detail-title" class="map-detail-title">Hazard Report</h3>
+          <p id="detail-address" class="map-detail-address"></p>
+          <p id="detail-description" class="map-detail-desc"></p>
+          <div class="map-detail-actions">
+            <button id="detail-verify-btn" class="btn btn-primary" type="button">Verify (0)</button>
+            <a id="detail-directions-link" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Directions</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Touch-Friendly Map Controls -->
+      <div class="map-controls" role="group" aria-label="Map zoom and location controls">
+        <button id="map-zoom-in" class="map-control-btn" type="button" aria-label="Zoom in">+</button>
+        <button id="map-zoom-out" class="map-control-btn" type="button" aria-label="Zoom out">&minus;</button>
+        <button id="map-locate-btn" class="map-control-btn" type="button" aria-label="Center on my location">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+            <circle cx="12" cy="12" r="7"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Protected Firebase, Leaflet, and maps.js Scripts -->
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.11.0/firebase-database-compat.js"></script>
-  <!-- Leaflet -->
   <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-  <!-- Your JS -->
   <script src="maps.js"></script>
+
+  <!-- Non-invasive UI & Map Feed Controller -->
+  <script>
+    (function () {
+      // 1. Mobile Navigation Drawer Controller
+      const sidebarEl = document.getElementById('sidebar');
+      const toggleBtnEl = document.getElementById('toggle-btn');
+      const closeBtnEl = document.getElementById('drawer-close-btn');
+      const backdropEl = document.getElementById('nav-backdrop');
+
+      function syncDrawerState() {
+        if (!sidebarEl) return;
+        const isOpen = !sidebarEl.classList.contains('collapsed');
+        if (!isOpen && sidebarEl.contains(document.activeElement)) {
+          if (toggleBtnEl && toggleBtnEl.offsetParent !== null) {
+            toggleBtnEl.focus();
+          } else if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
+        }
+        sidebarEl.inert = !isOpen;
+        sidebarEl.setAttribute('aria-hidden', String(!isOpen));
+        if (toggleBtnEl) toggleBtnEl.setAttribute('aria-expanded', String(isOpen));
+        if (backdropEl) {
+          backdropEl.classList.toggle('is-open', isOpen);
+          backdropEl.setAttribute('aria-hidden', String(!isOpen));
+        }
+        document.body.classList.toggle('nav-open', isOpen);
+      }
+
+      function closeDrawer() {
+        if (sidebarEl) sidebarEl.classList.add('collapsed');
+        syncDrawerState();
+      }
+
+      if (toggleBtnEl && sidebarEl) {
+        toggleBtnEl.addEventListener('click', function () {
+          sidebarEl.classList.toggle('collapsed');
+          syncDrawerState();
+        });
+      }
+      if (closeBtnEl) closeBtnEl.addEventListener('click', closeDrawer);
+      if (backdropEl) backdropEl.addEventListener('click', closeDrawer);
+      document.querySelectorAll('.mobile-drawer a').forEach(function (link) {
+        link.addEventListener('click', closeDrawer);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDrawer();
+      });
+
+      const tabletMq = window.matchMedia('(min-width: 768px)');
+      function handleViewportChange() {
+        if (tabletMq.matches) closeDrawer();
+        if (typeof map !== 'undefined' && map && typeof map.invalidateSize === 'function') {
+          setTimeout(function () { map.invalidateSize(); }, 120);
+        }
+      }
+      if (tabletMq.addEventListener) tabletMq.addEventListener('change', handleViewportChange);
+      window.addEventListener('resize', handleViewportChange);
+      if (typeof map !== 'undefined' && map && typeof map.invalidateSize === 'function') {
+        requestAnimationFrame(function () { map.invalidateSize(); });
+        setTimeout(function () { map.invalidateSize(); }, 300);
+      }
+
+      // 2. Map Controls (+, -, Locate) & Proximity Alert Dismiss
+      const zoomInBtn = document.getElementById('map-zoom-in');
+      const zoomOutBtn = document.getElementById('map-zoom-out');
+      const locateBtn = document.getElementById('map-locate-btn');
+      const dismissAlertBtn = document.getElementById('dismiss-alert-btn');
+      const proximityAlert = document.getElementById('proximity-alert');
+
+      if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', function () {
+          if (typeof map !== 'undefined') map.zoomIn();
+        });
+      }
+      if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', function () {
+          if (typeof map !== 'undefined') map.zoomOut();
+        });
+      }
+      if (locateBtn) {
+        locateBtn.addEventListener('click', function () {
+          if (typeof map === 'undefined') return;
+          if (!navigator.geolocation) {
+            map.setView([26.2183, 78.1828], 13);
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+            },
+            function () {
+              map.setView([26.2183, 78.1828], 13);
+            },
+            { enableHighAccuracy: true, timeout: 6000 }
+          );
+        });
+      }
+      if (dismissAlertBtn && proximityAlert) {
+        dismissAlertBtn.addEventListener('click', function () {
+          proximityAlert.classList.add('is-dismissed');
+        });
+      }
+
+      // 3. Live Sidebar Feed, Filter Chips, Search & Detail Sheet
+      const feedListEl = document.getElementById('hazard-feed-list');
+      const countEl = document.getElementById('active-hazard-count');
+      const alertTitleEl = document.getElementById('proximity-alert-title');
+      const alertDescEl = document.getElementById('proximity-alert-desc');
+      const filterButtons = document.querySelectorAll('#map-filter-group .chip');
+      const searchForm = document.getElementById('map-search-form');
+      const searchInput = document.getElementById('map-search-input');
+
+      const detailCard = document.getElementById('hazard-detail-card');
+      const detailImg = document.getElementById('detail-image');
+      const detailPlaceholder = document.getElementById('detail-placeholder');
+      const detailSeverity = document.getElementById('detail-severity-badge');
+      const detailStatus = document.getElementById('detail-status-badge');
+      const detailMetaId = document.getElementById('detail-meta-id');
+      const detailTitle = document.getElementById('detail-title');
+      const detailAddress = document.getElementById('detail-address');
+      const detailDesc = document.getElementById('detail-description');
+      const detailVerifyBtn = document.getElementById('detail-verify-btn');
+      const detailDirections = document.getElementById('detail-directions-link');
+      const detailCloseBtn = document.getElementById('detail-close-btn');
+
+      let allReports = [];
+      let activeFilter = 'all';
+      let searchQuery = '';
+      let selectedId = null;
+
+      function normalizeCategory(rawType) {
+        const val = String(rawType || '').toLowerCase();
+        if (val.includes('pothole')) return 'pothole';
+        if (val.includes('flood') || val.includes('water') || val.includes('drain')) return 'flooded';
+        if (val.includes('manhole')) return 'manhole';
+        return 'other';
+      }
+
+      function getSeverityInfo(report) {
+        const net = (report.upvotes || 0) - (report.downvotes || 0);
+        const type = String(report.hazardType || '').toLowerCase();
+        if (net >= 10 || type.includes('manhole')) {
+          return { label: 'High Severity', className: 'badge badge-severity-high' };
+        }
+        if (net >= 3 || type.includes('pothole') || type.includes('flood')) {
+          return { label: 'Moderate', className: 'badge badge-severity-moderate' };
+        }
+        return { label: 'Low', className: 'badge badge-severity-low' };
+      }
+
+      function getStatusInfo(report) {
+        const solved = report.solved || 0;
+        const upvotes = report.upvotes || 0;
+        if (solved >= 3) return { label: 'Fixed', className: 'badge badge-fixed' };
+        if (upvotes >= 3) return { label: 'Verified', className: 'badge badge-verified' };
+        return { label: 'Pending', className: 'badge badge-pending' };
+      }
+
+      function openDetailCard(report) {
+        if (!detailCard || !report) return;
+        selectedId = report.id;
+
+        if (report.imageUrl) {
+          detailImg.src = report.imageUrl;
+          detailImg.alt = (report.hazardType || 'Hazard') + ' photo';
+          detailImg.hidden = false;
+          detailPlaceholder.hidden = true;
+        } else {
+          detailImg.hidden = true;
+          detailImg.removeAttribute('src');
+          detailPlaceholder.hidden = false;
+        }
+
+        const sev = getSeverityInfo(report);
+        const st = getStatusInfo(report);
+        detailSeverity.className = sev.className + ' map-detail-severity';
+        detailSeverity.textContent = sev.label;
+
+        detailStatus.className = st.className;
+        detailStatus.textContent = st.label;
+
+        const shortCode = String(report.id || 'TTC').slice(-5).toUpperCase();
+        detailMetaId.textContent = '#TTC-' + shortCode + ' · ' + (report.hazardType || 'Hazard');
+        detailTitle.textContent = report.hazardType || 'Road Hazard';
+        detailAddress.textContent = report.location || 'Location unspecified';
+        detailDesc.textContent = report.description || 'No additional description provided.';
+        detailVerifyBtn.textContent = 'Verify (' + (report.upvotes || 0) + ')';
+
+        if (report.latitude && report.longitude) {
+          detailDirections.href = 'https://www.google.com/maps/dir/?api=1&destination=' +
+            encodeURIComponent(report.latitude + ',' + report.longitude);
+          if (typeof map !== 'undefined' && map) {
+            map.setView([report.latitude, report.longitude], 15, { animate: true });
+          }
+        } else {
+          detailDirections.href = 'https://www.google.com/maps/search/?api=1&query=' +
+            encodeURIComponent(report.location || 'Gwalior');
+        }
+
+        detailCard.classList.remove('is-hidden');
+        renderFeed();
+      }
+
+      if (detailCloseBtn && detailCard) {
+        detailCloseBtn.addEventListener('click', function () {
+          detailCard.classList.add('is-hidden');
+          selectedId = null;
+          renderFeed();
+        });
+      }
+
+      if (detailVerifyBtn) {
+        detailVerifyBtn.addEventListener('click', function () {
+          if (!selectedId || typeof database === 'undefined') return;
+          detailVerifyBtn.disabled = true;
+          database.ref('hazardReports/' + selectedId).transaction(function (hazard) {
+            if (hazard) {
+              hazard.upvotes = (hazard.upvotes || 0) + 1;
+            }
+            return hazard;
+          }, function () {
+            setTimeout(function () { detailVerifyBtn.disabled = false; }, 600);
+          });
+        });
+      }
+
+      function renderFeed() {
+        if (!feedListEl) return;
+        const filtered = allReports.filter(function (report) {
+          const catMatch = activeFilter === 'all' || normalizeCategory(report.hazardType) === activeFilter;
+          const haystack = [
+            report.hazardType || '',
+            report.location || '',
+            report.description || '',
+            report.id || ''
+          ].join(' ').toLowerCase();
+          const queryMatch = !searchQuery || haystack.includes(searchQuery);
+          return catMatch && queryMatch;
+        });
+
+        if (countEl) {
+          countEl.textContent = filtered.length + ' active';
+        }
+
+        feedListEl.textContent = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'hazard-feed-empty';
+          empty.textContent = allReports.length === 0
+            ? 'No active hazards reported yet.'
+            : 'No hazards match the selected filter or search.';
+          feedListEl.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (report) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'hazard-feed-card' + (report.id === selectedId ? ' is-selected' : '');
+
+          if (report.imageUrl) {
+            const img = document.createElement('img');
+            img.className = 'hazard-feed-thumb';
+            img.src = report.imageUrl;
+            img.alt = (report.hazardType || 'Hazard') + ' thumbnail';
+            card.appendChild(img);
+          } else {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'hazard-feed-thumb';
+            placeholder.setAttribute('aria-hidden', 'true');
+            placeholder.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+            card.appendChild(placeholder);
+          }
+
+          const body = document.createElement('div');
+          body.className = 'hazard-feed-body';
+
+          const top = document.createElement('div');
+          top.className = 'hazard-feed-top';
+
+          const title = document.createElement('span');
+          title.className = 'hazard-feed-title';
+          title.textContent = report.hazardType || 'Road Hazard';
+
+          const metric = document.createElement('span');
+          metric.className = 'hazard-feed-metric';
+          metric.textContent = (report.upvotes || 0) + ' votes';
+
+          top.appendChild(title);
+          top.appendChild(metric);
+
+          const meta = document.createElement('p');
+          meta.className = 'hazard-feed-meta';
+          meta.textContent = report.location || 'Location pending';
+
+          const badges = document.createElement('div');
+          badges.className = 'hazard-feed-badges';
+
+          const sev = getSeverityInfo(report);
+          const sevBadge = document.createElement('span');
+          sevBadge.className = sev.className;
+          sevBadge.textContent = sev.label;
+
+          const st = getStatusInfo(report);
+          const stBadge = document.createElement('span');
+          stBadge.className = st.className;
+          stBadge.textContent = st.label;
+
+          badges.appendChild(sevBadge);
+          badges.appendChild(stBadge);
+
+          body.appendChild(top);
+          body.appendChild(meta);
+          body.appendChild(badges);
+          card.appendChild(body);
+
+          card.addEventListener('click', function () {
+            openDetailCard(report);
+          });
+
+          feedListEl.appendChild(card);
+        });
+      }
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-filter') || 'all';
+          filterButtons.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          renderFeed();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          searchQuery = searchInput.value.trim().toLowerCase();
+          renderFeed();
+        });
+      }
+      if (searchForm) {
+        searchForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : '';
+          renderFeed();
+        });
+      }
+
+      if (typeof reportsRef !== 'undefined') {
+        reportsRef.on('value', function (snapshot) {
+          const items = [];
+          snapshot.forEach(function (child) {
+            const data = child.val() || {};
+            data.id = child.key;
+            items.push(data);
+          });
+          items.sort(function (a, b) {
+            return ((b.upvotes || 0) - (b.downvotes || 0)) - ((a.upvotes || 0) - (a.downvotes || 0));
+          });
+          allReports = items;
+
+          if (alertTitleEl && alertDescEl && items.length > 0) {
+            const geoCount = items.filter(function (r) { return r.latitude && r.longitude; }).length;
+            alertTitleEl.textContent = 'Proximity Alert: ' + items.length + ' active hazard' + (items.length === 1 ? '' : 's') + ' tracked';
+            alertDescEl.textContent = geoCount > 0
+              ? geoCount + ' report' + (geoCount === 1 ? ' has' : 's have') + ' pinned GPS coordinates on the map. Tap any item to inspect.'
+              : 'Top priority: ' + (items[0].hazardType || 'Hazard') + ' at ' + (items[0].location || 'reported street') + '.';
+          }
+
+          if (selectedId) {
+            const updated = items.find(function (r) { return r.id === selectedId; });
+            if (updated) {
+              detailVerifyBtn.textContent = 'Verify (' + (updated.upvotes || 0) + ')';
+            }
+          }
+
+          renderFeed();
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
